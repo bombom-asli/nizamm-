@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kado Virtual - Happy Birthday</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #180205;
+            --bg-mid: #5e040c;
+            --bg-bright: #9e0814;
+            --cream-paper: #f7f1e3;
+            --cream-shadow: #dfd3ba;
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; min-height: 100vh;
+            background: radial-gradient(circle at 75% 45%, var(--bg-bright) 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+            color: #fff; font-family: 'Lora', serif; overflow-x: hidden;
+        }
+
+        .font-script { font-family: 'Great Vibes', cursive; }
+        .font-serif-display { font-family: 'Playfair Display', serif; }
+
+        .sparkle {
+            position: fixed; border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 225, 180, 0.9) 0%, rgba(255, 180, 120, 0) 70%);
+            pointer-events: none; animation: floatSparkle linear infinite; z-index: 1;
+        }
+
+        @keyframes floatSparkle {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-100vh) scale(1.2); opacity: 0; }
+        }
+
+        .screen {
+            display: none; min-height: 100vh; width: 100%; position: relative;
+            z-index: 10; animation: fadeInScreen 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes fadeInScreen {
+            from { opacity: 0; transform: scale(0.97) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .envelope-stage {
+            position: relative; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 12px;
+        }
+
+        .envelope-glow-ring {
+            position: absolute; width: 280px; height: 210px; border-radius: 28px;
+            background: radial-gradient(circle, rgba(255, 210, 115, 0.34) 0%, rgba(190, 20, 35, 0.08) 65%, transparent 78%);
+            filter: blur(10px); pointer-events: none; animation: envelopeBreath 3.2s ease-in-out infinite;
+        }
+        @media (min-width: 640px) { .envelope-glow-ring { width: 390px; height: 270px; } }
+
+        @keyframes envelopeBreath {
+            0%, 100% { transform: scale(0.96); opacity: 0.75; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+
+        .envelope-wrapper {
+            position: relative; width: min(310px, 84vw); min-height: 190px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(34, 4, 8, 0.35); border: 1.5px solid rgba(255, 215, 130, 0.28);
+            border-radius: 18px; padding: 10px; cursor: pointer;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease, border-color 0.35s ease;
+            filter: drop-shadow(0 20px 32px rgba(0, 0, 0, 0.78));
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (min-width: 640px) { .envelope-wrapper { width: 390px; min-height: 240px; } }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.04) translateY(-4px) rotate(-1deg);
+            border-color: rgba(255, 224, 150, 0.65);
+            filter: drop-shadow(0 26px 40px rgba(255, 190, 90, 0.28));
+        }
+        .envelope-wrapper:active { transform: scale(0.96); }
+        .envelope-wrapper.open { transform: scale(1.16) translateY(-18px) rotate(1.5deg); opacity: 0; }
+
+        .torn-paper {
+            background: #fdfbf7; color: #4a060c; position: relative;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+            clip-path: polygon(
+                0% 3%, 6% 0%, 14% 2%, 23% 0%, 34% 3%, 45% 0%, 56% 2%, 68% 0%, 79% 3%, 91% 0%, 100% 2%,
+                99% 15%, 100% 29%, 98% 45%, 100% 62%, 99% 78%, 100% 96%,
+                93% 100%, 82% 97%, 71% 100%, 59% 98%, 47% 100%, 35% 97%, 22% 100%, 11% 98%, 0% 100%,
+                1% 83%, 0% 66%, 2% 48%, 0% 31%, 1% 16%
+            );
+        }
+
+        .polaroid {
+            background: #ffffff; padding: 8px 8px 26px 8px;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.55);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), z-index 0s;
+            cursor: pointer;
+        }
+        .polaroid:hover { transform: scale(1.08) rotate(0deg) !important; z-index: 40 !important; }
+        .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; background: #2b070b; }
+
+        .heart-frame {
+            width: 135px; height: 125px;
+            filter: drop-shadow(0 10px 18px rgba(0,0,0,0.5));
+            transition: transform 0.35s ease;
+        }
+        .heart-frame:hover { transform: scale(1.08) rotate(-4deg); }
+
+        .menu-item {
+            position: relative; display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .menu-item:hover { transform: translateY(-10px) scale(1.06); }
+
+        .golden-aura {
+            position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+            width: 145px; height: 145px;
+            background: radial-gradient(circle, rgba(255, 205, 110, 0.65) 0%, rgba(255, 160, 60, 0.22) 48%, rgba(255, 140, 40, 0) 74%);
+            border-radius: 50%; pointer-events: none; z-index: -1;
+            animation: pulseAura 3s ease-in-out infinite;
+        }
+        @keyframes pulseAura {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.8; }
+            50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+        }
+
+        .menu-label {
+            font-family: 'Great Vibes', cursive; font-size: 1.95rem; color: #fff;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.85); padding: 0 8px 2px 8px;
+            line-height: 1.1; text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+        }
+
+        .sticker-cutout {
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+            object-fit: contain;
+        }
+
+        .blend-screen-fallback { mix-blend-mode: lighten; border-radius: 16px; }
+
+        .cassette-card {
+            border-radius: 10px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.8), 0 0 0 1.5px rgba(255, 220, 150, 0.35);
+            object-fit: cover;
+        }
+
+        .gold-ornate-frame {
+            background: linear-gradient(135deg, #f6e27a 0%, #cb9b3e 25%, #fff3a1 50%, #aa771c 75%, #e6c35c 100%);
+            padding: 12px; border-radius: 4px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.65), inset 0 0 8px rgba(74, 48, 4, 0.8), 0 0 0 2px #8a5e14;
+            position: relative;
+        }
+        .gold-ornate-frame::after {
+            content: ''; position: absolute; inset: 5px;
+            border: 1.5px dashed rgba(94, 60, 6, 0.65); pointer-events: none;
+        }
+        .gold-ornate-inner {
+            border: 3px solid #593a05; overflow: hidden; background: #1c0507;
+            width: 100%; height: 100%;
+        }
+
+        .btn-back-pill {
+            background: linear-gradient(180deg, #6ee048 0%, #44b825 100%);
+            color: #0b2903; font-family: 'Lora', serif; font-weight: 700;
+            letter-spacing: 0.08em; font-size: 0.85rem; padding: 6px 18px;
+            border-radius: 9999px; border: 2px solid #2b7a14;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 2px 2px rgba(255,255,255,0.5);
+            transition: transform 0.2s ease, filter 0.2s ease; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-back-pill:hover { transform: scale(1.06); filter: brightness(1.08); }
+        .btn-back-pill:active { transform: scale(0.96); }
+
+        .spin-slow { animation: spinVinyl 6s linear infinite; }
+        .spin-paused { animation-play-state: paused; }
+        @keyframes spinVinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .neon-blue-glow { filter: drop-shadow(0 0 8px #38bdf8) drop-shadow(0 0 18px #0284c7); }
+
+        @keyframes giftShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-6deg) scale(1.05); }
+            40% { transform: rotate(6deg) scale(1.05); }
+            60% { transform: rotate(-4deg) scale(1.03); }
+            80% { transform: rotate(4deg) scale(1.03); }
+        }
+        .gift-shake:hover { animation: giftShake 0.7s ease-in-out infinite; }
+    </style>
+</head>
+<body class="relative">
+
+    <audio id="bg-lagu-player" loop preload="auto" class="hidden">
+        <source src="./lagu.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="sparkles-container"></div>
+
+    <div class="fixed top-3 left-3 z-50 flex items-center gap-2">
+        <button onclick="openCustomizeModal()" title="Edit Nama, Pesan, Lagu & Foto"
+            class="bg-black/55 hover:bg-black/80 backdrop-blur-md text-amber-100/95 border border-amber-200/35 px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 shadow-lg transition-all cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            <span>Edit Kado</span>
+        </button>
+    </div>
+
+    <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+        <button id="topbar-music-btn" onclick="toggleMainMusic()" title="Putar / Jeda lagu.mp3"
+            class="bg-black/60 hover:bg-black/85 backdrop-blur-md text-amber-100 border border-amber-200/35 px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 shadow-lg transition-all cursor-pointer">
+            <span id="topbar-music-icon" class="text-amber-300">♪</span>
+            <span id="topbar-music-text">Ketuk u/ Suara</span>
+        </button>
+    </div>
+
+    <!-- SCREEN 1: PRESS THE ENVELOPE -->
+    <section id="screen-1" class="screen active flex-col items-center justify-center px-4 py-10 text-center">
+        <h1 class="font-script text-5xl sm:text-7xl text-white mb-6 sm:mb-8 drop-shadow-[0_4px_15px_rgba(0,0,0,0.65)] tracking-wide">
+            Press the Envelope
+        </h1>
+
+        <div class="envelope-stage">
+            <div class="envelope-glow-ring"></div>
+            <div id="envelope-trigger" role="button" tabindex="0" aria-label="Buka Amplop Happy Birthday"
+                onclick="openEnvelope()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEnvelope();}"
+                class="envelope-wrapper mx-auto">
+                <img data-asset-key="envelope" src="./download.png" alt="Amplop Merah Marun Segel Emas"
+                    class="w-full h-auto max-h-56 sm:max-h-64 object-contain rounded-xl block select-none pointer-events-none">
+            </div>
+        </div>
+
+        <button type="button" onclick="openEnvelope()"
+            class="font-script text-2xl sm:text-3xl text-amber-100/95 hover:text-white mt-6 cursor-pointer transition animate-pulse bg-transparent border-0">
+            tap to lanjut
+        </button>
+    </section>
+
+    <!-- SCREEN 2: COLLAGE & TORN PAPER -->
+    <section id="screen-2" class="screen flex-col items-center justify-center px-4 py-8">
+        <div class="w-full max-w-4xl relative flex flex-col items-center justify-center">
+            <div onclick="openLightbox(state.photos[0])" class="heart-frame absolute left-2 sm:left-10 top-6 sm:top-8 z-20 cursor-pointer">
+                <svg viewBox="0 0 200 185" class="w-full h-full overflow-visible">
+                    <defs>
+                        <clipPath id="heartClip">
+                            <path d="M100,175 C100,175 15,120 15,60 C15,28 40,10 65,10 C82,10 95,20 100,32 C105,20 118,10 135,10 C160,10 185,28 185,60 C185,120 100,175 100,175 Z" />
+                        </clipPath>
+                    </defs>
+                    <image id="s2-photo-heart" href="" width="200" height="185" preserveAspectRatio="xMidYMid slice" clip-path="url(#heartClip)" />
+                </svg>
+            </div>
+
+            <div onclick="openLightbox(state.photos[1])" class="polaroid w-28 h-32 sm:w-36 sm:h-40 absolute left-3 sm:left-12 bottom-6 sm:bottom-8 -rotate-12 z-20">
+                <img id="s2-photo-left" src="" alt="foto2">
+            </div>
+
+            <div onclick="openLightbox(state.photos[2])" class="polaroid w-24 h-28 sm:w-32 sm:h-36 absolute right-4 sm:right-14 top-4 sm:top-4 rotate-12 z-20">
+                <img id="s2-photo-r1" src="" alt="foto3">
+            </div>
+            <div onclick="openLightbox(state.photos[3])" class="polaroid w-24 h-28 sm:w-32 sm:h-36 absolute right-6 sm:right-16 top-24 sm:top-28 -rotate-6 z-20">
+                <img id="s2-photo-r2" src="" alt="foto4">
+            </div>
+            <div onclick="openLightbox(state.photos[4])" class="polaroid w-24 h-28 sm:w-32 sm:h-36 absolute right-8 sm:right-20 bottom-2 sm:bottom-3 rotate-12 z-20">
+                <img id="s2-photo-r3" src="" alt="foto5">
+            </div>
+
+            <img data-asset-key="rose"
+                src="./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png"
+                alt="Hiasan Bunga Mawar"
+                class="sticker-cutout w-16 h-16 sm:w-20 sm:h-20 absolute left-24 sm:left-36 top-24 sm:top-28 -rotate-12 z-30 pointer-events-none">
+
+            <img data-asset-key="bouquet"
+                src="./Sticker_2.jpeg"
+                alt="Buket Mawar For You"
+                class="sticker-cutout w-24 h-24 sm:w-28 sm:h-28 absolute left-16 sm:left-28 bottom-1 sm:bottom-3 -rotate-6 z-30 pointer-events-none">
+
+            <img data-asset-key="octopus"
+                src="./download (1) (1).jpeg"
+                alt="Stiker Gurita Lucu"
+                class="sticker-cutout w-16 h-16 sm:w-20 sm:h-20 absolute left-1/3 bottom-2 sm:bottom-4 -rotate-12 z-30 pointer-events-none">
+
+            <div class="relative z-10 flex flex-col items-center my-12 sm:my-16">
+                <div class="w-64 sm:w-76 h-44 sm:h-52 relative flex items-center justify-center">
+                    <img data-asset-key="envelope" src="./download.png" alt="Amplop"
+                        class="w-full h-full object-contain drop-shadow-2xl opacity-95 pointer-events-none">
+
+                    <div class="torn-paper w-56 sm:w-68 py-5 px-4 -mt-24 sm:-mt-28 text-center transform -rotate-1 absolute z-20">
+                        <h2 id="s2-title" class="font-script text-3xl sm:text-4xl text-[#7a1019] leading-tight">
+                            Happy Birthday
+                        </h2>
+                        <p id="s2-date" class="font-serif-display text-xs sm:text-sm font-bold tracking-widest text-[#590a11] mt-1">
+                            26-09-26
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <img data-asset-key="rose"
+                src="./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png"
+                alt="Mawar Merah"
+                class="sticker-cutout w-16 h-16 sm:w-20 sm:h-20 absolute right-24 sm:right-36 top-8 sm:top-10 rotate-12 z-30 pointer-events-none">
+
+            <img data-asset-key="rose"
+                src="./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png"
+                alt="Mawar Samping Foto"
+                class="sticker-cutout w-14 h-14 sm:w-16 sm:h-16 absolute right-2 sm:right-8 bottom-8 sm:bottom-10 rotate-45 z-30 pointer-events-none">
+
+            <button onclick="goToScreen('screen-3')"
+                class="mt-6 sm:mt-8 font-serif-display text-sm sm:text-base tracking-[0.2em] uppercase text-white border-b-2 border-white pb-1 hover:text-amber-200 hover:border-amber-200 transition-all cursor-pointer animate-bounce z-30">
+                TAP FOR SURPRISE
+            </button>
+        </div>
+    </section>
+
+    <!-- SCREEN 3: CHOOSE THE SURPRISE -->
+    <section id="screen-3" class="screen flex-col items-center justify-center px-4 py-10 text-center">
+        <h2 class="font-script text-5xl sm:text-7xl text-white mb-10 sm:mb-14 drop-shadow-[0_4px_15px_rgba(0,0,0,0.65)]">
+            Choose the Surprise
+        </h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-12 max-w-4xl w-full px-4">
+            <div onclick="goToScreen('screen-journey')" class="menu-item group">
+                <div class="golden-aura"></div>
+                <div class="w-32 h-24 sm:w-36 sm:h-28 flex items-center justify-center mb-2">
+                    <img data-asset-key="camera" src="./download (3).jpeg" alt="Kamera Journey"
+                        class="sticker-cutout w-full h-full">
+                </div>
+                <span class="menu-label">Journey</span>
+            </div>
+
+            <div onclick="goToScreen('screen-moment')" class="menu-item group">
+                <div class="golden-aura"></div>
+                <div class="w-28 h-24 sm:w-32 sm:h-28 flex items-center justify-center mb-2">
+                    <img data-asset-key="watch" src="./download (4)_2.jpeg" alt="Jam Saku Moment"
+                        class="sticker-cutout w-full h-full">
+                </div>
+                <span class="menu-label">Moment</span>
+            </div>
+
+            <div onclick="goToScreen('screen-playlist')" class="menu-item group">
+                <div class="golden-aura"></div>
+                <div class="w-32 h-24 sm:w-36 sm:h-28 flex items-center justify-center mb-2">
+                    <img data-asset-key="cassette" src="./download (6).jpeg" alt="Kaset Playlist"
+                        class="cassette-card w-32 h-20 sm:w-36 sm:h-22 group-hover:scale-105 transition-transform">
+                </div>
+                <span class="menu-label">Playlist</span>
+            </div>
+
+            <div onclick="goToScreen('screen-gift')" class="menu-item group">
+                <div class="golden-aura"></div>
+                <div class="w-28 h-24 sm:w-32 sm:h-28 flex items-center justify-center mb-2 drop-shadow-[0_10px_15px_rgba(0,0,0,0.6)]">
+                    <svg viewBox="0 0 120 120" class="w-full h-full">
+                        <path d="M60 32 C42 10 22 22 45 34 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                        <path d="M60 32 C78 10 98 22 75 34 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                        <rect x="24" y="48" width="72" height="56" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+                        <rect x="20" y="34" width="80" height="16" rx="3" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                        <rect x="53" y="34" width="14" height="70" fill="#facc15"/>
+                        <rect x="24" y="68" width="72" height="12" fill="#eab308"/>
+                        <rect x="52" y="28" width="16" height="10" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+                    </svg>
+                </div>
+                <span class="menu-label">Gift</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREEN 4A: JOURNEY -->
+    <section id="screen-journey" class="screen flex-col items-center justify-center px-4 py-14 sm:py-10">
+        <button onclick="goToScreen('screen-3')" class="btn-back-pill fixed bottom-4 right-4 sm:top-14 sm:bottom-auto sm:right-4 z-50">
+            <span>BACK</span>
+            <span class="text-xs">◀</span>
+        </button>
+
+        <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center my-auto pt-4">
+            <div class="md:col-span-7 flex flex-col items-center relative">
+                <h2 id="journey-couple-name" class="font-script text-4xl sm:text-5xl text-white mb-2 drop-shadow-[0_4px_10px_rgba(0,0,0,0.7)] -rotate-2">
+                    AIDA FAHIRA
+                </h2>
+
+                <div class="relative w-full max-w-md">
+                    <img data-asset-key="bouquet" src="./Sticker_2.jpeg" alt="Buket Mawar"
+                        class="sticker-cutout w-24 h-28 sm:w-28 sm:h-32 absolute -left-8 sm:-left-12 top-6 -rotate-12 z-20 pointer-events-none">
+
+                    <img data-asset-key="rose"
+                        src="./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png"
+                        alt="Mawar Merah"
+                        class="sticker-cutout w-16 h-16 sm:w-20 sm:h-20 absolute -left-6 sm:-left-9 bottom-4 rotate-12 z-20 pointer-events-none">
+
+                    <div class="torn-paper p-6 sm:p-8 pl-12 sm:pl-14 transform -rotate-2 shadow-2xl">
+                        <p id="journey-letter-greeting" class="text-xs sm:text-sm md:text-[15px] font-bold text-[#7a1019] mb-1.5">
+                            happyyy birtdayyy, sayangggg❤️
+                        </p>
+                        <p id="journey-letter-text" class="text-xs sm:text-sm md:text-[15px] leading-relaxed text-[#2b090c] font-medium whitespace-pre-line"></p>
+                    </div>
+
+                    <div class="relative -mt-5 mx-auto w-44 h-28 rounded-xl overflow-hidden border-2 border-amber-300/40 shadow-[0_12px_28px_rgba(0,0,0,0.9)] flex flex-col items-center justify-center z-30 bg-black">
+                        <img data-asset-key="cassette" src="./download (6).jpeg" alt="Kaset Musik"
+                            class="absolute inset-0 w-full h-full object-cover opacity-80">
+                        <div class="absolute inset-0 bg-black/45"></div>
+
+                        <div id="vinyl-disc-ring" class="absolute inset-1 rounded-lg border border-amber-300/40 spin-slow spin-paused pointer-events-none"></div>
+
+                        <div class="flex items-center gap-3 z-10">
+                            <button onclick="restartMainMusic()" title="Ulang dari awal" class="text-white/85 hover:text-white text-xs drop-shadow cursor-pointer">⏮</button>
+                            <button id="play-music-btn" onclick="toggleMainMusic()"
+                                class="w-9 h-9 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-lg border border-white/30 transition cursor-pointer">
+                                <span id="play-icon" class="text-xs ml-0.5">▶</span>
+                            </button>
+                            <button onclick="toggleMainMusic()" class="text-white/85 hover:text-white text-xs drop-shadow cursor-pointer">⏭</button>
+                        </div>
+                        <span id="play-music-label" class="text-[10px] font-bold tracking-wider text-amber-100 bg-black/60 px-2.5 py-0.5 rounded-full mt-1.5 z-10">
+                            Play lagu.mp3
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-5 flex flex-col items-center justify-center relative">
+                <div class="gold-ornate-frame w-60 h-64 sm:w-68 sm:h-72 transform rotate-3 relative">
+                    <div class="gold-ornate-inner cursor-pointer" onclick="openLightbox(state.photos[5])">
+                        <img id="journey-frame-photo" src="" alt="foto6" class="w-full h-full object-cover">
+                    </div>
+
+                    <img data-asset-key="rose"
+                        src="./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png"
+                        alt="Mawar Samping Bingkai"
+                        class="sticker-cutout w-20 h-20 sm:w-24 sm:h-24 absolute -top-8 -right-8 rotate-12 z-20 pointer-events-none">
+
+                    <img data-asset-key="bouquet"
+                        src="./Sticker_2.jpeg"
+                        alt="Buket Samping Foto"
+                        class="sticker-cutout w-20 h-24 sm:w-24 sm:h-28 absolute -bottom-6 -right-8 rotate-12 z-20 pointer-events-none">
+
+                    <img data-asset-key="camera"
+                        src="./download (3).jpeg"
+                        alt="Kamera Canon"
+                        class="sticker-cutout w-32 h-24 sm:w-36 sm:h-28 absolute -bottom-8 -left-10 -rotate-6 z-20 pointer-events-none">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREEN 4B: MOMENT -->
+    <section id="screen-moment" class="screen flex-col items-center justify-center px-4 py-14 sm:py-10">
+        <button onclick="goToScreen('screen-3')" class="btn-back-pill fixed bottom-4 right-4 sm:top-14 sm:bottom-auto sm:right-4 z-50">
+            <span>BACK</span>
+            <span class="text-xs">◀</span>
+        </button>
+
+        <div class="max-w-4xl w-full relative my-auto pt-4">
+            <div id="polaroid-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 px-2 sm:px-6 relative z-10"></div>
+
+            <img data-asset-key="bouquet" src="./Sticker_2.jpeg" alt="Buket Bunga"
+                class="sticker-cutout w-24 h-28 sm:w-28 sm:h-32 absolute -left-3 sm:-left-6 top-1/3 -rotate-12 z-20 pointer-events-none">
+
+            <img data-asset-key="rose"
+                src="./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png"
+                alt="Mawar Merah"
+                class="sticker-cutout w-16 h-16 sm:w-20 sm:h-20 absolute right-[28%] top-[40%] -rotate-12 z-20 pointer-events-none">
+
+            <img data-asset-key="rose"
+                src="./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png"
+                alt="Mawar Merah"
+                class="sticker-cutout w-14 h-14 sm:w-16 sm:h-16 absolute left-[43%] -bottom-6 rotate-12 z-20 pointer-events-none">
+
+            <img data-asset-key="octopus" src="./download (1) (1).jpeg" alt="Stiker Gurita Pink"
+                class="sticker-cutout w-20 h-20 sm:w-24 sm:h-24 absolute -right-2 sm:right-1 top-[38%] rotate-12 z-20 pointer-events-none">
+
+            <div class="absolute right-2 -bottom-4 z-20 pointer-events-none drop-shadow-xl">
+                <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="20" fill="#6366f1"/>
+                    <ellipse cx="40" cy="40" rx="34" ry="9" transform="rotate(-25 40 40)" fill="none" stroke="#c7d2fe" stroke-width="4"/>
+                </svg>
+            </div>
+        </div>
+        <p class="text-xs text-amber-100/70 mt-6 text-center">Klik foto mana saja untuk memperbesar ✨</p>
+    </section>
+
+    <!-- SCREEN 4C: PLAYLIST -->
+    <section id="screen-playlist" class="screen flex-col items-center justify-center px-4 py-14 sm:py-10">
+        <button onclick="goToScreen('screen-3')" class="btn-back-pill fixed bottom-4 right-4 sm:top-14 sm:bottom-auto sm:right-4 z-50">
+            <span>BACK</span>
+            <span class="text-xs">◀</span>
+        </button>
+
+        <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center my-auto pt-4">
+            <div class="md:col-span-7 flex flex-col items-center">
+                <div class="w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-[0_15px_35px_rgba(0,0,0,0.8)] border border-amber-300/30 bg-black/55 backdrop-blur-md flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between text-xs text-amber-200/85 mb-3">
+                        <span class="font-semibold tracking-wider uppercase">Now Playing</span>
+                        <span id="playlist-song-title" class="truncate max-w-[200px] text-amber-100">lagu.mp3</span>
+                    </div>
+
+                    <div class="relative w-full max-w-[280px] aspect-[16/10] rounded-xl overflow-hidden border border-amber-300/35 shadow-xl bg-black mb-4">
+                        <img data-asset-key="cassette" src="./download (6).jpeg" alt="Kaset Playlist"
+                            class="w-full h-full object-cover">
+                    </div>
+
+                    <div class="w-full flex items-center justify-center gap-4 mb-3">
+                        <button type="button" onclick="restartMainMusic()" title="Ulang dari awal"
+                            class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-semibold border border-white/15 cursor-pointer transition">
+                            ⏮ Ulang
+                        </button>
+                        <button type="button" onclick="toggleMainMusic()"
+                            class="px-5 py-2 rounded-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-xs font-bold tracking-wider uppercase shadow-lg border border-amber-200/30 cursor-pointer transition flex items-center gap-2">
+                            <span id="playlist-play-icon">▶</span>
+                            <span id="playlist-play-text">Putar lagu.mp3</span>
+                        </button>
+                    </div>
+
+                    <p id="playlist-audio-hint" class="text-[11px] text-amber-100/75 text-center leading-relaxed">
+                        Pastikan file <strong class="text-amber-200">lagu.mp3</strong> berada di folder yang sama dengan file HTML ini.
+                    </p>
+                </div>
+
+                <div class="w-full flex items-end justify-around mt-4 px-4 pointer-events-none">
+                    <svg class="w-28 h-20 sm:w-32 sm:h-22 drop-shadow-lg" viewBox="0 0 140 90">
+                        <line x1="25" y1="22" x2="95" y2="5" stroke="#9ca3af" stroke-width="2.5"/>
+                        <path d="M35 22 L35 12 L105 12 L105 22" fill="none" stroke="#d1d5db" stroke-width="4"/>
+                        <rect x="12" y="22" width="116" height="62" rx="6" fill="#27272a" stroke="#71717a" stroke-width="2"/>
+                        <circle cx="38" cy="55" r="18" fill="#18181b" stroke="#a1a1aa" stroke-width="3"/>
+                        <circle cx="38" cy="55" r="7" fill="#52525b"/>
+                        <circle cx="102" cy="55" r="18" fill="#18181b" stroke="#a1a1aa" stroke-width="3"/>
+                        <circle cx="102" cy="55" r="7" fill="#52525b"/>
+                        <rect x="60" y="42" width="20" height="24" rx="2" fill="#3f3f46" stroke="#a1a1aa" stroke-width="1"/>
+                    </svg>
+
+                    <svg class="w-24 h-20 sm:w-28 sm:h-22 drop-shadow-lg" viewBox="0 0 120 95">
+                        <line x1="60" y1="22" x2="42" y2="4" stroke="#d1d5db" stroke-width="2.5"/>
+                        <line x1="60" y1="22" x2="78" y2="4" stroke="#d1d5db" stroke-width="2.5"/>
+                        <rect x="14" y="22" width="92" height="66" rx="8" fill="#3f3f46" stroke="#a1a1aa" stroke-width="2"/>
+                        <rect x="22" y="30" width="58" height="50" rx="6" fill="#cbd5e1"/>
+                        <circle cx="92" cy="40" r="5" fill="#18181b"/>
+                        <circle cx="92" cy="55" r="5" fill="#18181b"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="md:col-span-5 flex flex-col items-center relative">
+                <div class="grid grid-cols-2 gap-4 items-center w-full max-w-xs relative">
+                    <img data-asset-key="rose"
+                        src="./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png"
+                        alt="Mawar Samping Foto"
+                        class="sticker-cutout w-16 h-16 absolute -top-5 -left-5 -rotate-12 z-20 pointer-events-none">
+
+                    <img data-asset-key="bouquet"
+                        src="./Sticker_2.jpeg"
+                        alt="Buket Samping Foto"
+                        class="sticker-cutout w-20 h-24 absolute -bottom-4 -right-5 rotate-12 z-20 pointer-events-none">
+
+                    <div class="flex flex-col gap-4">
+                        <div onclick="openLightbox(state.photos[6])" class="gold-ornate-frame h-36 cursor-pointer hover:scale-105 transition">
+                            <div class="gold-ornate-inner"><img id="pl-photo-1" src="" alt="foto7" class="w-full h-full object-cover"></div>
+                        </div>
+                        <div onclick="openLightbox(state.photos[7])" class="gold-ornate-frame h-32 w-32 self-end cursor-pointer hover:scale-105 transition">
+                            <div class="gold-ornate-inner"><img id="pl-photo-2" src="" alt="foto8" class="w-full h-full object-cover"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-4">
+                        <div onclick="openLightbox(state.photos[8])" class="gold-ornate-frame h-36 w-full cursor-pointer hover:scale-105 transition">
+                            <div class="gold-ornate-inner"><img id="pl-photo-3" src="" alt="foto9" class="w-full h-full object-cover"></div>
+                        </div>
+
+                        <div class="neon-blue-glow mt-1 pointer-events-none">
+                            <svg class="w-28 h-16 sm:w-32 sm:h-20" viewBox="0 0 150 90">
+                                <path d="M10 65 Q 50 35, 95 45 T 140 20" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.7"/>
+                                <path d="M15 75 Q 55 45, 100 55 T 145 30" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.5"/>
+                                <g fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5">
+                                    <ellipse cx="32" cy="62" rx="7" ry="5" transform="rotate(-20 32 62)"/>
+                                    <path d="M38 62 L38 34 L52 30 L52 56" fill="none" stroke="#e0f2fe" stroke-width="3"/>
+                                    <ellipse cx="47" cy="56" rx="7" ry="5" transform="rotate(-20 47 56)"/>
+                                    <ellipse cx="82" cy="52" rx="8" ry="5.5" transform="rotate(-20 82 52)"/>
+                                    <path d="M89 52 L89 22 L106 18 L106 46" fill="none" stroke="#e0f2fe" stroke-width="3"/>
+                                    <ellipse cx="101" cy="46" rx="8" ry="5.5" transform="rotate(-20 101 46)"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREEN 4D: GIFT SURPRISE -->
+    <section id="screen-gift" class="screen flex-col items-center justify-center px-4 py-14 sm:py-10 text-center">
+        <button onclick="goToScreen('screen-3')" class="btn-back-pill fixed bottom-4 right-4 sm:top-14 sm:bottom-auto sm:right-4 z-50">
+            <span>BACK</span>
+            <span class="text-xs">◀</span>
+        </button>
+
+        <div class="max-w-lg w-full flex flex-col items-center my-auto pt-4">
+            <div id="gift-box-closed" onclick="revealGift()" class="gift-shake cursor-pointer flex flex-col items-center">
+                <div class="golden-aura"></div>
+                <div class="w-40 h-36 sm:w-48 sm:h-44 flex items-center justify-center drop-shadow-[0_18px_25px_rgba(0,0,0,0.75)]">
+                    <svg viewBox="0 0 120 120" class="w-full h-full">
+                        <path d="M60 32 C42 10 22 22 45 34 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                        <path d="M60 32 C78 10 98 22 75 34 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                        <rect x="24" y="48" width="72" height="56" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+                        <rect x="20" y="34" width="80" height="16" rx="3" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                        <rect x="53" y="34" width="14" height="70" fill="#facc15"/>
+                        <rect x="24" y="68" width="72" height="12" fill="#eab308"/>
+                        <rect x="52" y="28" width="16" height="10" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+                    </svg>
+                </div>
+            </div>
+            <p id="gift-instruction" class="font-script text-3xl sm:text-4xl text-amber-100 mt-4 animate-pulse">
+                Ketuk kotak kadonya untuk membuka kejutan!
+            </p>
+
+            <div id="gift-voucher-revealed" class="hidden w-full mt-4 bg-gradient-to-br from-[#fff9e6] via-[#f7e7b4] to-[#e3c16f] text-[#3b070c] rounded-xl p-6 sm:p-8 border-4 border-double border-[#9e6b14] shadow-[0_20px_50px_rgba(0,0,0,0.8)] transform transition-all">
+                <div class="border border-[#9e6b14]/50 rounded-lg p-4 sm:p-6">
+                    <p class="text-xs uppercase tracking-[0.25em] text-[#7c4d08] font-bold mb-1">Special Gift Voucher</p>
+                    <h3 class="font-script text-4xl sm:text-5xl text-[#8a0b16] mb-3">Golden Love Ticket</h3>
+                    <p id="gift-message-display" class="font-serif-display italic text-sm sm:text-base text-[#2b0609] leading-relaxed mb-4">
+                        "Kupon ini berlaku untuk 1x Dinner Romantis, jalan-jalan seharian penuh, dan semua keinginan kamu hari ini! Love you endlessly ❤️"
+                    </p>
+                    <div class="text-xs font-bold tracking-widest uppercase text-[#6e4305] border-t border-[#9e6b14]/30 pt-3">
+                        Khusus Untuk: <span id="gift-recipient-name">AIDA FAHIRA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="relative max-w-xl w-full bg-white p-3 pb-8 rounded shadow-2xl transform transition-all" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-red-700 text-white font-bold shadow-lg flex items-center justify-center hover:bg-red-600 cursor-pointer">✕</button>
+            <img id="lightbox-img" src="" alt="Enlarged memory" class="w-full max-h-[75vh] object-contain bg-black/5">
+        </div>
+    </div>
+
+    <!-- CUSTOMIZATION MODAL -->
+    <div id="customize-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#2a0509] border border-amber-300/30 rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
+                <h3 class="font-script text-3xl text-amber-200">Kustomisasi Kado Virtual</h3>
+                <button onclick="closeCustomizeModal()" class="text-white/70 hover:text-white text-xl cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm">
+                <div>
+                    <label class="block text-amber-200/80 mb-1">Judul Utama (Kolase)</label>
+                    <input id="input-title" type="text" class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-amber-200/80 mb-1">Nama Pasangan</label>
+                        <input id="input-name" type="text" class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-amber-200/80 mb-1">Tanggal Spesial</label>
+                        <input id="input-date" type="text" class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-amber-200/80 mb-1">Salam Pembuka Surat (Halaman Journey)</label>
+                    <input id="input-greeting" type="text" class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div>
+                    <label class="block text-amber-200/80 mb-1">Isi Surat Cinta (Halaman Journey)</label>
+                    <textarea id="input-letter" rows="6" class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400"></textarea>
+                </div>
+
+                <div class="bg-black/40 border border-amber-200/20 rounded-xl p-3 space-y-2">
+                    <label class="block text-xs font-bold text-amber-200">Lagu Latar (Default: ./lagu.mp3)</label>
+                    <input id="input-audio-url" type="text" placeholder="./lagu.mp3 atau URL audio/mpeg"
+                        class="w-full bg-black/50 border border-white/20 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <span id="audio-status-label" class="text-[11px] text-amber-100/75 truncate">Sumber: ./lagu.mp3</span>
+                        <label class="shrink-0 px-2.5 py-1 rounded-full bg-amber-400/90 hover:bg-amber-300 text-red-950 font-bold text-[10px] cursor-pointer transition">
+                            Pilih File Audio
+                            <input type="file" accept="audio/*" class="hidden" onchange="handleAudioFileUpload(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-amber-200/80 mb-1">Judul Lagu di Halaman Playlist</label>
+                    <input id="input-youtube" type="text" placeholder="Contoh: lagu.mp3" class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div>
+                    <label class="block text-amber-200/80 mb-1">Pesan Kejutan Voucher (Halaman Gift)</label>
+                    <textarea id="input-gift" rows="2" class="w-full bg-black/40 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400"></textarea>
+                </div>
+
+                <div class="bg-black/35 border border-white/15 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-bold text-amber-200">Foto Kenangan Berurutan (foto1 s/d foto10)</label>
+                        <span class="text-[10px] text-amber-100/65">.jpeg / .jpg / .png</span>
+                    </div>
+                    <p class="text-[11px] text-amber-100/65">Pilih banyak foto sekaligus untuk mengisi foto1–foto10, atau ganti satu per satu di daftar di bawah.</p>
+                    <input id="input-photos" type="file" accept="image/*" multiple onchange="handlePhotoUpload(event)"
+                        class="w-full text-xs text-amber-100 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-amber-400 file:text-red-950 hover:file:bg-amber-300 cursor-pointer">
+                    <div class="flex gap-1.5">
+                        <input id="input-single-photo-url" type="text" placeholder="Atau tempel URL foto kenangan..."
+                            class="flex-1 bg-black/50 border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <button type="button" onclick="addPhotoFromUrl()" class="px-3 py-1.5 rounded-lg bg-amber-500/90 hover:bg-amber-400 text-red-950 font-bold text-xs cursor-pointer">
+                            Pakai URL
+                        </button>
+                    </div>
+                    <div id="photo-slots-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-60 overflow-y-auto pt-1 pr-1"></div>
+                </div>
+
+                <div class="bg-black/45 border border-amber-200/20 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-200">Cek File Elemen Dekorasi (Satu Folder)</span>
+                        <span class="text-[10px] text-amber-100/60">Prioritas .jpeg / .jpg / .png</span>
+                    </div>
+                    <p class="text-[11px] text-amber-100/65 leading-relaxed">
+                        Status file dekorasi di folder yang sama. Jika ada nama atau ekstensi yang berbeda, klik <strong class="text-amber-200">Pilih File</strong> di sampingnya.
+                    </p>
+                    <div id="asset-status-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6 pt-3 border-t border-white/15">
+                <button onclick="closeCustomizeModal()" class="px-4 py-2 rounded-lg text-xs text-white/70 hover:text-white cursor-pointer">Batal</button>
+                <button onclick="saveCustomization()" class="px-5 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-400 to-yellow-500 text-red-950 hover:brightness-110 shadow-lg cursor-pointer">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function makeRomanticSvgPhoto(label, startColor, endColor, accentColor) {
+            const safeLabel = String(label || 'Foto').replace(/[<>&"]/g, '');
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440">
+                    <defs>
+                        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${startColor}" />
+                            <stop offset="100%" stop-color="${endColor}" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="440" fill="url(#bgGrad)" />
+                    <circle cx="200" cy="185" r="95" fill="${accentColor}" opacity="0.14" />
+                    <path d="M200 245 C200 245 135 202 135 158 C135 134 154 120 173 120 C186 120 196 128 200 138 C204 128 214 120 227 120 C246 120 265 134 265 158 C265 202 200 245 200 245 Z" fill="${accentColor}" opacity="0.72" />
+                    <text x="200" y="315" text-anchor="middle" fill="#fff1f2" font-family="Georgia, serif" font-size="28" font-weight="bold">${safeLabel}</text>
+                    <text x="200" y="346" text-anchor="middle" fill="${accentColor}" font-family="sans-serif" font-size="14" letter-spacing="2">MEMORY SLOT</text>
+                </svg>
+            `.trim();
+            return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        }
+
+        const TOTAL_MEMORY_PHOTOS = 10;
+
+        const defaultPhotos = [
+            makeRomanticSvgPhoto("foto1", "#4a060d", "#1b0205", "#fda4af"),
+            makeRomanticSvgPhoto("foto2", "#5c0710", "#220307", "#fcd34d"),
+            makeRomanticSvgPhoto("foto3", "#690813", "#260308", "#fb7185"),
+            makeRomanticSvgPhoto("foto4", "#4f050d", "#190204", "#fde68a"),
+            makeRomanticSvgPhoto("foto5", "#5a0710", "#210306", "#f472b6"),
+            makeRomanticSvgPhoto("foto6", "#660812", "#240307", "#facc15"),
+            makeRomanticSvgPhoto("foto7", "#4c060e", "#1c0205", "#fda4af"),
+            makeRomanticSvgPhoto("foto8", "#580710", "#200306", "#fde047"),
+            makeRomanticSvgPhoto("foto9", "#630812", "#230307", "#fb7185"),
+            makeRomanticSvgPhoto("foto10", "#49050c", "#180204", "#fcd34d")
+        ];
+
+        const photoSlotDescriptions = [
+            "Bingkai hati kolase pembuka",
+            "Polaroid kiri bawah kolase",
+            "Polaroid kanan atas kolase",
+            "Polaroid kanan tengah kolase",
+            "Polaroid kanan bawah kolase",
+            "Bingkai emas halaman Journey",
+            "Polaroid Moment ke-1 & Playlist 1",
+            "Polaroid Moment ke-2 & Playlist 2",
+            "Polaroid Moment ke-3 & Playlist 3",
+            "Polaroid Moment ke-4"
+        ];
+
+        const photoSlotSources = Array.from({ length: TOTAL_MEMORY_PHOTOS }, (_, idx) => {
+            const num = idx + 1;
+            return {
+                label: `foto${num}`,
+                desc: photoSlotDescriptions[idx],
+                candidates: [`./foto${num}.jpeg`, `./foto${num}.jpg`, `./foto${num}.png`],
+                status: `Mencari foto${num}...`,
+                isCustomData: false
+            };
+        });
+
+        const NEW_LETTER_TEXT = "selamat bertambahh usiaa untuk perempuann yangg paling spesial dihidup akuu. hari ini adalahh harii yangg palingg palingg palingg istimewaa, karenaa seseorangg yangg kehadirannyaa pentingg bangett buatt akuu dilahirinn keduniaa. akuu harapp diumur kamu yangg sekarangg, semuaa hall baik selaluu datengg buatt kamuu. akuu mau bilanggg terimaa kasihh karnaa selamaa ini kamuu udaa hadirr di hidupp akuu, makasii udahh ngasihh banyakk ceritaa, dan kebahagiann yangg gabisaa akuu ungkapinn lewatt kata-kata. mungkinn akuu bukann laki-laki yang sempurnaa, masih banyakk kurangnyaa, dann mungkinn terkadangg adaa sikap atau perkataann akuu yangg tanpa akuu sadarinn bikinn kamuu kecewa. tapii satuu hal yangg haruss kamuu tauu, akuuu selalu berusahaa jadii oranggg yangg lebihh baikk lagii, bukann buatt diri akuu sendirii, tapii jugaa buatt hubungann kitaa.\n\nakuu jugaa berharap kitaa bisaa teruss sama-sama, ngelewatinn banyak hall, dan bikinn banyakk ceritaa, dann ngerayainn ulangg tahunn berikutnyaa sama-sama. akuu pengenn liatt kamuu tumbuhh jadii versii terbaikk dari diri kamuu, mencapai semuaa impiann kamu, dann tetep jadii perempuann dengann segala keunikann, dan keemosiannya yangg aku kenal.\n\nsekalii lagii, happy birtdayyy, my favorite person. tetepp jadii kamuu yangg aku kenall yaa sayangg.";
+
+        const defaultState = {
+            title: "Happy Birthday",
+            coupleName: "AIDA FAHIRA",
+            date: "26-09-26",
+            greeting: "happyyy birtdayyy, sayangggg❤️",
+            letter: NEW_LETTER_TEXT,
+            audioSrc: "./lagu.mp3",
+            audioLabel: "./lagu.mp3",
+            youtubeUrl: "lagu.mp3",
+            giftMessage: "\"Kupon ini berlaku untuk 1x Dinner Romantis, jalan-jalan seharian penuh, dan semua keinginan kamu hari ini! Love you endlessly ❤️\"",
+            photos: [...defaultPhotos]
+        };
+
+        let state = JSON.parse(JSON.stringify(defaultState));
+        state.photos = [...defaultPhotos];
+
+        function createSparkles() {
+            const container = document.getElementById('sparkles-container');
+            const count = 26;
+            for (let i = 0; i < count; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                const size = Math.random() * 5 + 2;
+                s.style.width = `${size}px`;
+                s.style.height = `${size}px`;
+                s.style.left = `${Math.random() * 100}vw`;
+                s.style.top = `${Math.random() * 100}vh`;
+                s.style.animationDuration = `${Math.random() * 8 + 7}s`;
+                s.style.animationDelay = `${Math.random() * 6}s`;
+                container.appendChild(s);
+            }
+        }
+
+        function renderAllContent() {
+            document.getElementById('s2-title').textContent = state.title;
+            document.getElementById('s2-date').textContent = state.date;
+            document.getElementById('s2-photo-heart').setAttribute('href', state.photos[0]);
+            document.getElementById('s2-photo-left').src = state.photos[1];
+            document.getElementById('s2-photo-r1').src = state.photos[2];
+            document.getElementById('s2-photo-r2').src = state.photos[3];
+            document.getElementById('s2-photo-r3').src = state.photos[4];
+
+            document.getElementById('journey-couple-name').textContent = state.coupleName;
+            document.getElementById('journey-letter-greeting').textContent = state.greeting;
+            document.getElementById('journey-letter-text').textContent = state.letter;
+            document.getElementById('journey-frame-photo').src = state.photos[5];
+
+            const grid = document.getElementById('polaroid-grid');
+            const rotations = ['-rotate-6', 'rotate-3', '-rotate-3', 'rotate-6', 'rotate-3', '-rotate-6', 'rotate-6', '-rotate-3'];
+            const momentIndices = [6, 7, 8, 9, 6, 7, 8, 9];
+            grid.innerHTML = '';
+            momentIndices.forEach((slotIndex, cardIdx) => {
+                const photoSrc = state.photos[slotIndex];
+                const card = document.createElement('div');
+                card.className = `polaroid aspect-[4/4.3] ${rotations[cardIdx % rotations.length]}`;
+                card.onclick = () => openLightbox(photoSrc);
+                card.innerHTML = `<img src="${photoSrc}" alt="foto${slotIndex + 1}">`;
+                grid.appendChild(card);
+            });
+
+            const songTitleEl = document.getElementById('playlist-song-title');
+            if (songTitleEl) {
+                const customLabel = (state.youtubeUrl && state.youtubeUrl.trim() !== '' && !state.youtubeUrl.includes('http'))
+                    ? state.youtubeUrl.trim()
+                    : state.audioLabel;
+                songTitleEl.textContent = customLabel;
+            }
+            document.getElementById('pl-photo-1').src = state.photos[6];
+            document.getElementById('pl-photo-2').src = state.photos[7];
+            document.getElementById('pl-photo-3').src = state.photos[8];
+
+            document.getElementById('gift-message-display').textContent = state.giftMessage;
+            document.getElementById('gift-recipient-name').textContent = state.coupleName;
+
+            const statusEl = document.getElementById('audio-status-label');
+            if (statusEl) statusEl.textContent = `Sumber: ${state.audioLabel}`;
+        }
+
+        /* ============================================================
+           LOGIKA AUDIO — MP3, TANPA NOTIF
+           ============================================================ */
+
+        function getLaguPlayer() {
+            return document.getElementById('bg-lagu-player');
+        }
+
+        function playMusic() {
+            const player = getLaguPlayer();
+            if (!player) return;
+            player.muted = false;
+            player.volume = 1.0;
+            if (!player.currentSrc || player.readyState === 0) player.load();
+            const p = player.play();
+            if (p !== undefined) {
+                p.then(() => syncMusicVisuals(true, false))
+                 .catch(() => syncMusicVisuals(false, true));
+            }
+        }
+
+        function syncMusicVisuals(isPlaying, needsTapForSound = false) {
+            const disc = document.getElementById('vinyl-disc-ring');
+            const icon = document.getElementById('play-icon');
+            const label = document.getElementById('play-music-label');
+            const topIcon = document.getElementById('topbar-music-icon');
+            const topText = document.getElementById('topbar-music-text');
+            const topBtn = document.getElementById('topbar-music-btn');
+            const plIcon = document.getElementById('playlist-play-icon');
+            const plText = document.getElementById('playlist-play-text');
+            const plHint = document.getElementById('playlist-audio-hint');
+
+            if (isPlaying) {
+                if (disc) disc.classList.remove('spin-paused');
+                if (icon) icon.textContent = '❚❚';
+                if (label) label.textContent = `Playing ${state.audioLabel}`;
+                if (topIcon) topIcon.textContent = '❚❚';
+                if (topText) topText.textContent = 'Suara Aktif';
+                if (plIcon) plIcon.textContent = '❚❚';
+                if (plText) plText.textContent = 'Jeda Lagu';
+                if (plHint) plHint.textContent = `Sedang memutar: ${state.audioLabel}`;
+                if (topBtn) {
+                    topBtn.classList.remove('border-amber-300/60', 'animate-pulse');
+                    topBtn.classList.add('border-emerald-400/50');
+                }
+            } else {
+                if (disc) disc.classList.add('spin-paused');
+                if (icon) icon.textContent = '▶';
+                if (label) label.textContent = `Play ${state.audioLabel}`;
+                if (topIcon) topIcon.textContent = needsTapForSound ? '🔊' : '♪';
+                if (topText) topText.textContent = needsTapForSound ? 'Ketuk u/ Suara' : 'Putar Lagu';
+                if (plIcon) plIcon.textContent = '▶';
+                if (plText) plText.textContent = needsTapForSound ? 'Ketuk u/ Bunyikan' : 'Putar Lagu';
+                if (plHint) {
+                    plHint.textContent = needsTapForSound
+                        ? 'Ketuk tombol Putar Lagu untuk menyalakan suara.'
+                        : `Pastikan file ${state.audioLabel} ada di folder yang sama dengan file HTML ini.`;
+                }
+                if (topBtn) {
+                    topBtn.classList.remove('border-emerald-400/50');
+                    if (needsTapForSound) topBtn.classList.add('border-amber-300/60', 'animate-pulse');
+                }
+            }
+        }
+
+        function toggleMainMusic() {
+            const player = getLaguPlayer();
+            if (!player) return;
+            if (player.paused || player.muted) {
+                playMusic();
+            } else {
+                player.pause();
+                syncMusicVisuals(false, false);
+            }
+        }
+
+        function restartMainMusic() {
+            const player = getLaguPlayer();
+            if (!player) return;
+            player.currentTime = 0;
+            playMusic();
+        }
+
+        function handleAudioFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const objectUrl = URL.createObjectURL(file);
+            state.audioSrc = objectUrl;
+            state.audioLabel = file.name;
+
+            const player = getLaguPlayer();
+            if (player) {
+                player.src = objectUrl;
+                player.load();
+                playMusic();
+            }
+
+            const urlInput = document.getElementById('input-audio-url');
+            if (urlInput) urlInput.value = file.name;
+            const statusEl = document.getElementById('audio-status-label');
+            if (statusEl) statusEl.textContent = `Sumber: ${file.name}`;
+        }
+
+        function openEnvelope() {
+            const env = document.getElementById('envelope-trigger');
+            if (env) env.classList.add('open');
+            playMusic();
+            setTimeout(() => {
+                goToScreen('screen-2');
+                setTimeout(() => {
+                    if (env) env.classList.remove('open');
+                }, 500);
+            }, 650);
+        }
+
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(screenId);
+            if (target) target.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function revealGift() {
+            playMusic();
+            document.getElementById('gift-box-closed').classList.add('hidden');
+            document.getElementById('gift-instruction').textContent = "Yeay! Kejutan spesial untukmu ✨";
+            document.getElementById('gift-voucher-revealed').classList.remove('hidden');
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openCustomizeModal() {
+            document.getElementById('input-title').value = state.title;
+            document.getElementById('input-name').value = state.coupleName;
+            document.getElementById('input-date').value = state.date;
+            document.getElementById('input-greeting').value = state.greeting;
+            document.getElementById('input-letter').value = state.letter;
+            document.getElementById('input-audio-url').value = state.audioLabel;
+            document.getElementById('input-youtube').value = state.youtubeUrl;
+            document.getElementById('input-gift').value = state.giftMessage;
+            renderPhotoSlotsList();
+            renderAssetStatusList();
+
+            const modal = document.getElementById('customize-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomizeModal() {
+            const modal = document.getElementById('customize-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setMemoryPhotoSlot(index, src, statusText, isCustomData = true) {
+            if (index < 0 || index >= TOTAL_MEMORY_PHOTOS) return;
+            state.photos[index] = src;
+            photoSlotSources[index].isCustomData = isCustomData;
+            photoSlotSources[index].status = statusText;
+            renderAllContent();
+            renderPhotoSlotsList();
+        }
+
+        function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files).slice(0, TOTAL_MEMORY_PHOTOS);
+            if (files.length === 0) return;
+
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    setMemoryPhotoSlot(index, e.target.result, `Diunggah (${file.name})`, true);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function handleSingleMemoryPhotoOverride(index, event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                setMemoryPhotoSlot(index, e.target.result, `Diunggah (${file.name})`, true);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addPhotoFromUrl() {
+            const input = document.getElementById('input-single-photo-url');
+            const url = input && input.value.trim();
+            if (!url) return;
+            setMemoryPhotoSlot(0, url, `URL: ${url.slice(0, 24)}`, true);
+            input.value = '';
+        }
+
+        function renderPhotoSlotsList() {
+            const container = document.getElementById('photo-slots-list');
+            if (!container) return;
+
+            container.innerHTML = photoSlotSources.map((slot, idx) => {
+                const isLoadedFile = slot.isCustomData || slot.status.startsWith("Terpasang");
+                const badgeClass = isLoadedFile
+                    ? 'text-emerald-300 bg-emerald-950/70 border-emerald-500/30'
+                    : 'text-amber-200/80 bg-white/5 border-white/10';
+
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/10">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-amber-100 text-xs">${slot.label} <span class="font-normal text-[10px] text-amber-100/60">• ${slot.desc}</span></div>
+                            <div class="inline-block mt-0.5 px-1.5 py-0.5 rounded border text-[10px] truncate max-w-full ${badgeClass}">
+                                ${slot.status}
+                            </div>
+                        </div>
+                        <label class="shrink-0 px-2 py-1 rounded-full bg-amber-400/90 hover:bg-amber-300 text-red-950 font-bold text-[10px] cursor-pointer transition">
+                            Pilih
+                            <input type="file" accept="image/*" class="hidden" onchange="handleSingleMemoryPhotoOverride(${idx}, event)">
+                        </label>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function initMemoryPhotosFromFolder() {
+            photoSlotSources.forEach((slot, idx) => {
+                if (slot.isCustomData) return;
+                const probe = new Image();
+                let attempt = 0;
+
+                const tryNext = () => {
+                    if (slot.isCustomData) return;
+                    if (attempt >= slot.candidates.length) {
+                        slot.status = `Cadangan SVG (letakkan foto${idx + 1}.jpeg/.jpg/.png)`;
+                        renderPhotoSlotsList();
+                        return;
+                    }
+                    const path = slot.candidates[attempt++];
+                    probe.onerror = tryNext;
+                    probe.onload = () => {
+                        if (slot.isCustomData) return;
+                        state.photos[idx] = path;
+                        slot.status = `Terpasang (${path.replace('./', '')})`;
+                        renderAllContent();
+                        renderPhotoSlotsList();
+                    };
+                    probe.src = path;
+                };
+
+                tryNext();
+            });
+        }
+
+        function saveCustomization() {
+            state.title = document.getElementById('input-title').value || state.title;
+            state.coupleName = document.getElementById('input-name').value || state.coupleName;
+            state.date = document.getElementById('input-date').value || state.date;
+            state.greeting = document.getElementById('input-greeting').value || state.greeting;
+            state.letter = document.getElementById('input-letter').value || state.letter;
+            const audioInputVal = document.getElementById('input-audio-url').value.trim();
+            if (audioInputVal && audioInputVal !== state.audioLabel) {
+                state.audioSrc = audioInputVal;
+                state.audioLabel = audioInputVal;
+            }
+            state.youtubeUrl = document.getElementById('input-youtube').value || state.youtubeUrl;
+            state.giftMessage = document.getElementById('input-gift').value || state.giftMessage;
+
+            renderAllContent();
+            closeCustomizeModal();
+        }
+
+        const localAssetRegistry = {
+            envelope: {
+                label: "Amplop Merah Marun",
+                candidates: ["./download.png", "./download.jpeg", "./download.jpg"],
+                removeBg: false, blackBgFallback: false, loadedSrc: null, status: "Memuat..."
+            },
+            camera: {
+                label: "Kamera (Menu Journey)",
+                candidates: ["./download (3).jpeg", "./download (3).jpg", "./download (3).png"],
+                removeBg: true, blackBgFallback: false, loadedSrc: null, status: "Memuat..."
+            },
+            watch: {
+                label: "Jam Saku (Menu Moment)",
+                candidates: ["./download (4)_2.jpeg", "./download (4)_2.jpg", "./download (4).jpeg", "./download (4).jpg"],
+                removeBg: true, blackBgFallback: true, loadedSrc: null, status: "Memuat..."
+            },
+            cassette: {
+                label: "Kaset Pita (Menu Playlist)",
+                candidates: ["./download (6).jpeg", "./download (6).jpg", "./download (5).jpeg", "./download (5).jpg"],
+                removeBg: false, blackBgFallback: false, loadedSrc: null, status: "Memuat..."
+            },
+            bouquet: {
+                label: "Stiker Buket Bunga (For You)",
+                candidates: ["./Sticker_2.jpeg", "./Sticker_2.jpg", "./Sticker.jpeg", "./Sticker.jpg"],
+                removeBg: true, blackBgFallback: true, loadedSrc: null, status: "Memuat..."
+            },
+            rose: {
+                label: "Bunga Mawar Merah",
+                candidates: [
+                    "./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.png",
+                    "./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.jpeg",
+                    "./Red Wedding Border PNG Picture, Red Wedding Border, Wedding Border, Festive Border, Red PNG Image For Free Download.jpg"
+                ],
+                removeBg: false, blackBgFallback: false, loadedSrc: null, status: "Memuat..."
+            },
+            octopus: {
+                label: "Stiker Gurita Lucu",
+                candidates: ["./download (1) (1).jpeg", "./download (1) (1).jpg", "./download (1) (1).png"],
+                removeBg: true, blackBgFallback: true, loadedSrc: null, status: "Memuat..."
+            }
+        };
+
+        function tryCleanOuterBackground(imgEl, options = {}) {
+            try {
+                const w = imgEl.naturalWidth;
+                const h = imgEl.naturalHeight;
+                if (!w || !h) return;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(imgEl, 0, 0);
+
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const data = imgData.data;
+
+                const cornerCoords = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+                let sumR = 0, sumG = 0, sumB = 0;
+                cornerCoords.forEach(idx => {
+                    sumR += data[idx]; sumG += data[idx + 1]; sumB += data[idx + 2];
+                });
+                const bgR = sumR / 4, bgG = sumG / 4, bgB = sumB / 4;
+
+                const isBlackBg = (bgR < 35 && bgG < 35 && bgB < 35);
+                const isLightBg = (bgR > 205 && bgG > 205 && bgB > 205);
+                if (!isBlackBg && !isLightBg) return;
+
+                const visited = new Uint8Array(w * h);
+                const queue = new Int32Array(w * h);
+                let head = 0, tail = 0;
+
+                const matchesBg = (pixelIdx) => {
+                    const i = pixelIdx * 4;
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    if (isBlackBg) return r < 38 && g < 38 && b < 38;
+                    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                    return r > 205 && g > 205 && b > 205 && sat < 20;
+                };
+
+                for (let x = 0; x < w; x++) {
+                    const topIdx = x;
+                    const botIdx = (h - 1) * w + x;
+                    if (!visited[topIdx] && matchesBg(topIdx)) { visited[topIdx] = 1; queue[tail++] = topIdx; }
+                    if (!visited[botIdx] && matchesBg(botIdx)) { visited[botIdx] = 1; queue[tail++] = botIdx; }
+                }
+                for (let y = 0; y < h; y++) {
+                    const leftIdx = y * w;
+                    const rightIdx = y * w + (w - 1);
+                    if (!visited[leftIdx] && matchesBg(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+                    if (!visited[rightIdx] && matchesBg(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+                }
+
+                while (head < tail) {
+                    const curr = queue[head++];
+                    data[curr * 4 + 3] = 0;
+                    const cx = curr % w;
+                    const cy = (curr - cx) / w;
+                    if (cx > 0) { const n = curr - 1; if (!visited[n] && matchesBg(n)) { visited[n] = 1; queue[tail++] = n; } }
+                    if (cx < w - 1) { const n = curr + 1; if (!visited[n] && matchesBg(n)) { visited[n] = 1; queue[tail++] = n; } }
+                    if (cy > 0) { const n = curr - w; if (!visited[n] && matchesBg(n)) { visited[n] = 1; queue[tail++] = n; } }
+                    if (cy < h - 1) { const n = curr + w; if (!visited[n] && matchesBg(n)) { visited[n] = 1; queue[tail++] = n; } }
+                }
+
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const idx = y * w + x;
+                        if (visited[idx] === 0) {
+                            const hasTransparentNeighbor = visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w];
+                            if (hasTransparentNeighbor) data[idx * 4 + 3] = Math.round(data[idx * 4 + 3] * 0.72);
+                        }
+                    }
+                }
+
+                ctx.putImageData(imgData, 0, 0);
+                imgEl.dataset.cleaned = "1";
+                imgEl.src = canvas.toDataURL('image/png');
+            } catch (err) {
+                if (options.blackBgFallback) imgEl.classList.add('blend-screen-fallback');
+                else imgEl.classList.add('rounded-xl');
+            }
+        }
+
+        function loadLocalAsset(imgElement, baseNames, options = {}) {
+            if (!imgElement || !baseNames || baseNames.length === 0) return;
+            imgElement.style.opacity = '1';
+            let attemptIndex = 0;
+
+            const tryNextCandidate = () => {
+                if (attemptIndex >= baseNames.length) {
+                    if (options.onFail) options.onFail(baseNames[0]);
+                    return;
+                }
+                const candidate = baseNames[attemptIndex++];
+                imgElement.onerror = () => tryNextCandidate();
+                imgElement.onload = () => {
+                    imgElement.onerror = null;
+                    if (options.onSuccess) options.onSuccess(candidate);
+                    if (options.removeBg && imgElement.dataset.cleaned !== "1") tryCleanOuterBackground(imgElement, options);
+                };
+                imgElement.src = candidate;
+            };
+
+            tryNextCandidate();
+        }
+
+        function initLocalAssets() {
+            Object.entries(localAssetRegistry).forEach(([key, config]) => {
+                const elements = document.querySelectorAll(`img[data-asset-key="${key}"]`);
+                elements.forEach((imgEl) => {
+                    loadLocalAsset(imgEl, config.candidates, {
+                        removeBg: config.removeBg,
+                        blackBgFallback: config.blackBgFallback,
+                        onSuccess: (loadedPath) => {
+                            config.loadedSrc = loadedPath;
+                            config.status = `Terpasang (${loadedPath.replace('./', '')})`;
+                            renderAssetStatusList();
+                        },
+                        onFail: () => {
+                            config.status = `File tidak ditemukan (${config.candidates[0].replace('./', '')})`;
+                            renderAssetStatusList();
+                        }
+                    });
+                });
+            });
+        }
+
+        function handleSingleAssetOverride(assetKey, event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                const config = localAssetRegistry[assetKey];
+                if (!config) return;
+                config.candidates = [dataUrl];
+                config.loadedSrc = file.name;
+                config.status = `Terpasang (${file.name})`;
+
+                document.querySelectorAll(`img[data-asset-key="${assetKey}"]`).forEach((imgEl) => {
+                    delete imgEl.dataset.cleaned;
+                    imgEl.classList.remove('blend-screen-fallback', 'rounded-xl');
+                    loadLocalAsset(imgEl, [dataUrl], {
+                        removeBg: config.removeBg,
+                        blackBgFallback: config.blackBgFallback
+                    });
+                });
+                renderAssetStatusList();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderAssetStatusList() {
+            const container = document.getElementById('asset-status-list');
+            if (!container) return;
+
+            container.innerHTML = Object.entries(localAssetRegistry).map(([key, cfg]) => {
+                const isOk = Boolean(cfg.loadedSrc);
+                const badgeClass = isOk
+                    ? 'text-emerald-300 bg-emerald-950/70 border-emerald-500/30'
+                    : 'text-rose-300 bg-rose-950/70 border-rose-500/30';
+                const statusIcon = isOk ? '✓' : '!';
+
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/10">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-semibold text-amber-100 truncate">${cfg.label}</div>
+                            <div class="inline-block mt-0.5 px-1.5 py-0.5 rounded border text-[10px] truncate max-w-full ${badgeClass}">
+                                ${statusIcon} ${cfg.status}
+                            </div>
+                        </div>
+                        <label class="shrink-0 px-2.5 py-1 rounded-full bg-amber-400/90 hover:bg-amber-300 text-red-950 font-bold text-[10px] cursor-pointer transition">
+                            Pilih File
+                            <input type="file" accept="image/*" class="hidden" onchange="handleSingleAssetOverride('${key}', event)">
+                        </label>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.onload = () => {
+            createSparkles();
+            renderAllContent();
+            initMemoryPhotosFromFolder();
+            initLocalAssets();
+
+            const player = getLaguPlayer();
+            if (player) {
+                player.load();
+                player.addEventListener('play', () => {
+                    if (!player.muted) syncMusicVisuals(true, false);
+                    else syncMusicVisuals(false, true);
+                });
+                player.addEventListener('pause', () => syncMusicVisuals(false, false));
+            }
+
+            const tryPlay = () => {
+                const p = getLaguPlayer();
+                if (!p) return;
+                if (!p.paused && !p.muted) return;
+                playMusic();
+            };
+            document.addEventListener('pointerdown', tryPlay, { passive: true });
+            document.addEventListener('keydown', tryPlay);
+            document.addEventListener('touchstart', tryPlay, { passive: true });
+            document.addEventListener('wheel', tryPlay, { passive: true });
+
+            playMusic();
+        };
+    </script>
+</body>
+</html>
